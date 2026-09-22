@@ -1,49 +1,12 @@
-~~~markdown
-# LogSentinel System Architecture
+LogSentinel System Architecture
 
 1. Class Diagram
 This diagram outlines the separation of concerns between our core modules.
 
-```mermaid
-classDiagram
-    class LogParser {
-        +String filepath
-        +parse_file() List~Dict~
-        -extract_regex(String line) Dict
-    }
-    class PayloadAnalyzer {
-        +List~String~ sqli_patterns
-        +List~String~ xss_patterns
-        +scan_request(String request) String
-    }
-    class ThreatIntelAPI {
-        +String api_key
-        +check_ip(String ip_address) Dict
-    }
-    class Reporter {
-        +generate_summary(List findings)
-    }
+<img width="589" height="549" alt="cyber class diagram" src="https://github.com/user-attachments/assets/78df5ea8-ad18-409e-beb2-5d37ad0f7346" />
 
-    LogParser --> PayloadAnalyzer : Sends parsed requests
-    LogParser --> ThreatIntelAPI : Sends extracted IPs
-    PayloadAnalyzer --> Reporter : Sends flagged IoCs
-    ThreatIntelAPI --> Reporter : Sends threat scores
 
 2. Execution Sequence Diagram
 This traces the asynchronous pipeline from raw file ingestion to the final generated threat report.
 
-sequenceDiagram
-    participant User
-    participant Parser as LogParser
-    participant Analyzer as PayloadAnalyzer
-    participant API as ThreatIntelAPI
-    participant Report as Reporter
-
-    User->>Parser: Provide access.log file
-    Parser->>Parser: Regex Extraction (IP, Request)
-    Parser->>Analyzer: Pass structured HTTP requests
-    Analyzer-->>Parser: Return flagged vulnerabilities (SQLi/XSS)
-    Parser->>API: Async Check (IP Addresses)
-    API-->>Parser: Return Threat Scores
-    Parser->>Report: Aggregate Findings
-    Report-->>User: Output JSON/Terminal Summary
+<img width="759" height="430" alt="cyber sequence diagram" src="https://github.com/user-attachments/assets/1102801f-afb2-4969-9cf5-2ff24e547e03" />
